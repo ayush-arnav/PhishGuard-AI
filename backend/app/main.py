@@ -29,14 +29,18 @@ app.include_router(analyze_router)
 app.include_router(metrics_router)
 
 # Mount frontend build if available
-FRONTEND_DIST = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../frontend/dist"))
+FRONTEND_DIST = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../frontend/dist"))
 if os.path.exists(FRONTEND_DIST):
     app.mount("/assets", StaticFiles(directory=os.path.join(FRONTEND_DIST, "assets")), name="assets")
 
     @app.get("/{full_path:path}")
     async def serve_frontend(full_path: str):
-        file_path = os.path.join(FRONTEND_DIST, full_path)
-        if full_path and os.path.exists(file_path):
+        file_path = os.path.abspath(os.path.join(FRONTEND_DIST, full_path))
+        if (
+            full_path
+            and file_path.startswith(FRONTEND_DIST + os.sep)
+            and os.path.isfile(file_path)
+        ):
             return FileResponse(file_path)
         return FileResponse(os.path.join(FRONTEND_DIST, "index.html"))
 else:
