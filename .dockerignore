@@ -1,0 +1,10 @@
+.git
+.agent-sessions
+**/node_modules
+frontend/dist
+**/__pycache__
+.pytest_cache
+venv
+.env
+tests
+ml/notebooks
